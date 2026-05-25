@@ -59,12 +59,19 @@ class NewInterceptor extends AbstractInterceptor {
 
 	private async waitForAdGuardToBeLaunchedAndClosed() {
 		return new Promise<void>((resolve, reject) => {
+			let timeout = setTimeout(async () => {
+				console.log('AdGuard Extension timed out after 40 seconds issuing a all tab reload');
+				for (const page of (await this.browser.pages())) {
+					page.reload();
+				}
+			}, 1000 * 40);
 			let interval = setInterval(async () => {
 				(await this.browser.pages()).map(async x => {
 					try {
 						const title = await x.title();
 						if (title == 'Vielen Dank für die Installation von AdGuard!' || title == 'Thank you for installing AdGuard!') {
 							await x.close();
+							clearTimeout(timeout);
 							clearInterval(interval);
 							resolve();
 						}
