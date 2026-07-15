@@ -3,22 +3,6 @@ import axios from 'axios';
 import jsdom from 'jsdom';
 import { AniWorldAdditionalSeriesInformations, AniWorldEntity, AniWorldSeriesInformations, Langs } from './types';
 
-// export type Langs = 'GerDub' | 'GerSub' | 'EngDub' | 'EngSub' | 'JapDub';
-
-// export interface AniWorldEntity {
-//     mainName: string;
-//     secondName: string;
-//     langs: Langs[];
-// }
-
-// export interface AniWorldSeriesInformations {
-//     url: string;
-//     informations: AniWorldAdditionalSeriesInformations;
-//     hasMovies: boolean;
-//     movies?: AniWorldEntity[];
-//     seasons: AniWorldEntity[][];
-// }
-
 const timing = false;
 class Aniworld {
     url: string;
@@ -45,6 +29,7 @@ class Aniworld {
 
             timing && console.time('firstParse');
             this.checkV2(response.data);
+            console.log('Checked V2', this.url, this.isv2);
 
             const additional = this.isv2 ? this.parseAdditionalInformationsV2(response.data) : this.parseAdditionalInformations(response.data);
 
@@ -58,7 +43,7 @@ class Aniworld {
             console.log(`   => Seasons: ${numberOfSeasons} - Movies: ${hasMovies}`);
 
             if (hasMovies) {
-                const url = this.isv2 ? `${this.url}/staffel-0` : `${this.url}/filme`
+                const url = this.isv2 ? `${this.url}/staffel-0` : `${this.url}/filme`;
                 const movResponse = await axios.get(url);
                 output.movies = this.isv2 ? this.getListInformationsV2(movResponse.data) : this.getListInformations(movResponse.data);
                 console.log(`    => Got ${output.movies.length} Movies`);
@@ -84,7 +69,7 @@ class Aniworld {
     private checkV2(data: string) {
         const $ = cheerio.load(data);
         const isV2 = $('nav.navbar span.logo-summary').text();
-        this.isv2 = isV2 === 'UPDATE';
+        this.isv2 = isV2 === 'UPDATE' || isV2 === 'Version 2';
     }
 
     private parseEntityInformations(data: string): { numberOfSeasons: number; hasMovies: boolean; } {
@@ -92,8 +77,8 @@ class Aniworld {
         const seasonsUl = [...document.querySelectorAll('span')].find((e) => e.textContent!.includes('Staffeln:'))!.parentElement!.parentElement;
         const seasonsTab = [...seasonsUl!.querySelectorAll('li')].map((e) => e.querySelector('a')?.title).filter((e) => e != undefined);
 
-        const numberOfSeasons = seasonsTab.filter((e) => e.includes('Staffel')).length;
-        const hasMovies = seasonsTab.find((e) => e.includes('Film')) != null;
+        const numberOfSeasons = seasonsTab.filter((e) => e!.includes('Staffel')).length;
+        const hasMovies = seasonsTab.find((e) => e!.includes('Film')) != null;
 
         return {
             numberOfSeasons,
@@ -142,7 +127,7 @@ class Aniworld {
         const imageSRC = image.attr('data-src');
 
         if (infos == '') {
-            console.log('Not Found!!!!!!', this.url, this.imageSRCPrefix);
+            console.log('Not Found V1!!!!!!', this.url, this.imageSRCPrefix);
         }
 
         return { infos, startDate, endDate, description, image: `${this.imageSRCPrefix}${imageSRC}` };
@@ -151,7 +136,7 @@ class Aniworld {
     private parseAdditionalInformationsV2(data: string): AniWorldAdditionalSeriesInformations {
         const { document } = new jsdom.JSDOM(data).window;
 
-        const infos = document.querySelector(`div.container-fluid h1.h2`)?.textContent?.trim() || 'NOT FOUND'
+        const infos = document.querySelector(`div.container-fluid h1.h2`)?.textContent?.trim() || 'NOT FOUND';
 
         const description = document.querySelector('div.container-fluid div.series-description span.description-text')?.textContent || 'NOT FOUND';
 
@@ -163,7 +148,7 @@ class Aniworld {
         const imageSRC = document.querySelector('div.col-3.col-md-3.col-lg-2.d-none.d-md-block picture img')?.getAttribute('data-src') || '';
 
         if (infos == '') {
-            console.log('Not Found!!!!!!', this.url, this.imageSRCPrefix);
+            console.log('Not Found V2!!!!!!', this.url, this.imageSRCPrefix);
         }
 
         return { infos, startDate, endDate, description, image: `${this.imageSRCPrefix}${imageSRC}` };
@@ -224,10 +209,10 @@ class Aniworld {
             const secondName = rows[0]!.querySelector('span.episode-title-eng')?.getAttribute('title') || '';
             const langs: Langs[] = [];
 
-            const flags = rows[2]!.querySelectorAll('svg.watch-language')
+            const flags = rows[2]!.querySelectorAll('svg.watch-language');
 
             for (const flag of flags) {
-                const flagLangClass = [...flag.classList].find(x => x.includes('svg-flag-'))
+                const flagLangClass = [...flag.classList].find(x => x.includes('svg-flag-'));
                 if (flagLangClass == undefined) {
                     console.log('NOT FOUND!!! flagLangClass');
                     continue;
@@ -249,7 +234,7 @@ class Aniworld {
 
             }
 
-            out.push({ mainName, secondName, langs: langs as Langs[] })
+            out.push({ mainName, secondName, langs: langs as Langs[] });
         });
         return out;
     };
