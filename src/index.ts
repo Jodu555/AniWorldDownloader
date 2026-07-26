@@ -69,13 +69,20 @@ if (process.argv.find((v) => v.includes('enable-http'))) {
 
 	app.get('/collect/:ID', async (req, res) => {
 		const ID = req.params.ID;
+		const collectorType = req.query.collector as CollectorTypes;
+		if (collectorType != undefined && !AVAILABLE_COLLECTOR_TYPES.includes(collectorType)) {
+			console.log('Invalid Collector Type', collectorType);
+			res.status(500).json({ error: 'Invalid Collector Type' });
+			return;
+		}
 		console.log(`Recieved Collect on ${ID}`);
+		console.log(`Optional Collector Type overwrite: ${collectorType}`);
 		if (fs.existsSync(`${ID}.json`)) {
 			listDlFile = `${ID}.json`;
 			const content: ExtendedEpisodeDownload[] = JSON.parse(fs.readFileSync(`${ID}.json`, 'utf-8'));
 			urls.length = 0;
 			content.forEach((e) => urls.push(e));
-			await collect();
+			await collect(collectorType);
 			res.json({ success: true, urls });
 		} else {
 			res.status(500).json({ error: 'Invalid ID' });
@@ -193,10 +200,11 @@ function write() {
 	fs.writeFileSync(listDlFile, JSON.stringify(urls, null, 3), 'utf-8');
 }
 
-async function collect() {
+type CollectorTypes = 'Old' | 'New' | 'Clipboard' | 'Robot';
+const AVAILABLE_COLLECTOR_TYPES: CollectorTypes[] = ['Old', 'New', 'Clipboard', 'Robot'];
+async function collect(overwriteCollectorType?: CollectorTypes) {
 	let interceptor: AbstractInterceptor;
-	type CollectorTypes = 'Old' | 'New' | 'Clipboard' | 'Robot';
-	const collectorType: CollectorTypes = COLLECTOR_TYPE as CollectorTypes;
+	const collectorType: CollectorTypes = overwriteCollectorType || COLLECTOR_TYPE as CollectorTypes;
 
 	console.log('Using Collector:', collectorType);
 
