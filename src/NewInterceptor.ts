@@ -36,6 +36,7 @@ class NewInterceptor extends AbstractInterceptor {
 				'--disable-web-security',
 				'--disable-features=IsolateOrigins,site-per-process',
 			],
+			ignoreDefaultArgs: ["--enable-automation"],
 		};
 	}
 	_handleExtensionPath(extPath: string): string {
@@ -64,7 +65,7 @@ class NewInterceptor extends AbstractInterceptor {
 				for (const page of (await this.browser.pages())) {
 					page.reload();
 				}
-			}, 1000 * 40);
+			}, 1000 * 20);
 			let interval = setInterval(async () => {
 				(await this.browser.pages()).map(async x => {
 					try {

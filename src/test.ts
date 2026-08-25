@@ -12,12 +12,13 @@ async function main() {
 	await interceptor.launch();
 
 	await sleep(5000);
+	await sleep(1000 * 60 * 5);
 
-	const url = await interceptor.intercept('https://aniworld.to/anime/stream/ascendance-of-a-bookworm/filme/film-3');
+	// const url = await interceptor.intercept('https://aniworld.to/anime/stream/ascendance-of-a-bookworm/filme/film-3');
 
 	// const url = await robotInterceptor.intercept('');
 
 
-	console.log(url);
+	// console.log(url);
 	await interceptor.shutdown();
 }
