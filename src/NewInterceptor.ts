@@ -193,7 +193,16 @@ class NewInterceptor extends AbstractInterceptor {
 									console.log('modalheader', modalheader);
 									if (modalheader != null) {
 										console.log(modalheader.innerText);
-										return 'SKIP Captcha - ' + modalheader.innerText;
+
+										const captchaSendButton = document.querySelector<HTMLButtonElement>('form#player-prepare-form button');
+
+										if (captchaSendButton != null) {
+											captchaSendButton.click();
+											console.log('Captcha Sent');
+										}
+										console.log('SKIP Captcha - ' + modalheader.innerText);
+										return;
+										// return 'SKIP Captcha - ' + modalheader.innerText;
 									}
 								}
 
