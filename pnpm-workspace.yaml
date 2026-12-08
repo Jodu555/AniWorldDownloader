@@ -1,3 +1,6 @@
+allowBuilds:
+  '@hurdlegroup/robotjs': true
+  puppeteer: true
 onlyBuiltDependencies:
   - '@hurdlegroup/robotjs'
   - puppeteer
